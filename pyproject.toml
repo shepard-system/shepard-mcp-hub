@@ -1,0 +1,19 @@
+[project]
+name = "shepard-mcp-hub"
+version = "0.1.0"
+description = "Shepard MCP hub: mounts server packages found through shepard.servers entry points"
+readme = "README.md"
+authors = [
+    { name = "Shepard", email = "digitalashes@users.noreply.github.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "fastmcp>=4.2.9",
+]
+
+[project.scripts]
+shepard-mcp-hub = "shepard_mcp_hub:main"
+
+[build-system]
+requires = ["uv_build>=0.11.15,<0.12.0"]
+build-backend = "uv_build"
