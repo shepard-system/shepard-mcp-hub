@@ -3,6 +3,8 @@ name = "shepard-mcp-hub"
 version = "0.1.0"
 description = "Shepard MCP hub: mounts server packages found through shepard.servers entry points"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Shepard", email = "digitalashes@users.noreply.github.com" }
 ]
