@@ -29,7 +29,7 @@ With no servers installed, the hub starts and lists no tools.
 A server is a package that depends on `fastmcp` and exposes a `FastMCP` instance:
 
 ```python
-# shepard_demo/__init__.py
+# shepard_mcp_hub_demo/__init__.py
 from fastmcp import FastMCP
 
 mcp = FastMCP("demo")
@@ -43,10 +43,10 @@ Register it in the server's `pyproject.toml`:
 
 ```toml
 [project.entry-points."shepard.servers"]
-demo = "shepard_demo:mcp"
+demo = "shepard_mcp_hub_demo:mcp"
 ```
 
-Install it into the hub's environment (`uv pip install -e /path/to/shepard-demo`)
+Install it into the hub's environment (`uv pip install -e /path/to/shepard-mcp-hub-demo`)
 and restart the hub. The entry point name becomes the namespace: `echo` shows up
 as `demo_echo`.
 

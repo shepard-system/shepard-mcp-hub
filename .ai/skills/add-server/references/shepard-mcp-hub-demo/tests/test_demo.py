@@ -5,7 +5,7 @@ os.environ.update(DEMO_TOKEN="test", DEMO_SPACES="main")
 
 from fastmcp import Client  # noqa: E402
 
-from shepard_demo.server import mcp  # noqa: E402
+from shepard_mcp_hub_demo.server import mcp  # noqa: E402
 
 
 def test_demo():

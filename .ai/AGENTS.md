@@ -38,10 +38,13 @@ A server is a separate package that exposes a `FastMCP` instance and registers i
 
 ```toml
 [project.entry-points."shepard.servers"]
-demo = "shepard_demo:mcp"
+demo = "shepard_mcp_hub_demo:mcp"
 ```
 
 The entry point name is the namespace: tool `echo` of `demo` becomes `demo_echo`.
+
+Naming: repo and PyPI package `shepard-mcp-hub-<id>`, import package `shepard_mcp_hub_<id>`,
+entry point `<id>`.
 
 ## Skills
 
