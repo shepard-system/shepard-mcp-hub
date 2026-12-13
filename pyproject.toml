@@ -16,6 +16,14 @@ dependencies = [
 [project.scripts]
 shepard-mcp-hub = "shepard_mcp_hub:main"
 
+[project.optional-dependencies]
+mailbox = [
+    "shepard-mcp-hub-mailbox",
+]
+
 [build-system]
 requires = ["uv_build>=0.11.15,<0.12.0"]
 build-backend = "uv_build"
+
+[tool.uv.sources]
+shepard-mcp-hub-mailbox = { path = "../shepard-mcp-hub-mailbox", editable = true }

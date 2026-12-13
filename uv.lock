@@ -958,8 +958,32 @@ dependencies = [
     { name = "fastmcp" },
 ]
 
+[package.optional-dependencies]
+mailbox = [
+    { name = "shepard-mcp-hub-mailbox" },
+]
+
 [package.metadata]
-requires-dist = [{ name = "fastmcp", specifier = ">=4.2.9" }]
+requires-dist = [
+    { name = "fastmcp", specifier = ">=4.2.9" },
+    { name = "shepard-mcp-hub-mailbox", marker = "extra == 'mailbox'", editable = "../shepard-mcp-hub-mailbox" },
+]
+provides-extras = ["mailbox"]
+
+[[package]]
+name = "shepard-mcp-hub-mailbox"
+version = "0.1.0"
+source = { editable = "../shepard-mcp-hub-mailbox" }
+dependencies = [
+    { name = "fastmcp" },
+    { name = "websockets" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "fastmcp", specifier = ">=4.2.9" },
+    { name = "websockets", specifier = ">=14" },
+]
 
 [[package]]
 name = "sse-starlette"
