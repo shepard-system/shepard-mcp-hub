@@ -24,6 +24,10 @@ claude mcp add shepard -- uv --directory /path/to/shepard-mcp-hub run shepard-mc
 
 With no servers installed, the hub starts and lists no tools.
 
+Over HTTP, set `FASTMCP_TRANSPORT=http` (plus `FASTMCP_HOST`, `FASTMCP_PORT`) and a bearer token in
+`SHEPARD_HUB_TOKEN`; the hub refuses to serve HTTP without it. The `Dockerfile` builds this setup with
+the [mailbox](https://github.com/shepard-system/shepard-mcp-hub-mailbox) server.
+
 ## Write a server
 
 A server is a package that depends on `fastmcp` and exposes a `FastMCP` instance:

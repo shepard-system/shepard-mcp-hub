@@ -11,7 +11,9 @@ The hub ships with no servers. At startup it finds them through the `shepard.ser
 group and mounts each one under its entry point name.
 
 - All hub code is `src/shepard_mcp_hub/__init__.py`: `build()` and `main()`.
-- Built on [FastMCP](https://gofastmcp.com) 4.x. Python 3.14+, uv, `uv_build`. Transport: stdio.
+- Built on [FastMCP](https://gofastmcp.com) 4.x. Python 3.14+, uv, `uv_build`.
+- Transport: stdio by default. `FASTMCP_TRANSPORT=http` serves HTTP and then needs `SHEPARD_HUB_TOKEN`
+  (bearer auth). The `Dockerfile` builds the HTTP hub with the mailbox server.
 
 ## Rules
 
@@ -25,7 +27,7 @@ group and mounts each one under its entry point name.
 
 ```bash
 uv sync                          # install
-uv run shepard-mcp-hub           # run (stdio)
+uv run shepard-mcp-hub           # run (stdio; HTTP: see Dockerfile)
 uv run python tests/test_hub.py  # test, must print "ok"
 ```
 
