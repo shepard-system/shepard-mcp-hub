@@ -10,48 +10,73 @@ disable-model-invocation: true
 A server is its own repo and package, `shepard-<id>`, next to the hub. The hub finds it through
 the `shepard.servers` entry point. Nothing in the hub changes.
 
+Build every server from the template `${CLAUDE_SKILL_DIR}/references/shepard-demo/`: a working
+server, checked mounted in the hub.
+
 ## Input
 
 - `$ARGUMENTS[0]` — server id, lowercase (e.g. `notion`). It becomes the namespace: tools show up as `<id>_<tool>`.
 - Remaining arguments — tool names. If none are given, ask the user what the tools should do.
 
+## Template
+
+```
+shepard-demo/
+├── pyproject.toml             # entry point: demo = "shepard_demo.server:mcp"
+├── src/shepard_demo/
+│   ├── server.py              # mcp = FastMCP("demo", lifespan=runtime), imports the parts below
+│   ├── runtime.py             # config() and client() open on the first call, the lifespan closes the client
+│   ├── lib/config.py          # env vars, allowlist, MAX_LIMIT
+│   ├── lib/client.py          # stand-in for the real client
+│   ├── tools/__init__.py      # list_items, get_item, search_items
+│   ├── prompts/__init__.py    # summarize_space
+│   └── resources/__init__.py  # demo://spaces
+└── tests/test_demo.py
+```
+
 ## Steps
 
 Show each file to the user before moving on.
 
-1. Create the package next to the hub and set the git identity from `.ai/AGENTS.local.md`, if it exists:
+1. Copy the template next to the hub and rename it:
    ```bash
-   uv init --package --name shepard-<id> --python 3.14 ../shepard-<id>
-   cd ../shepard-<id> && uv add fastmcp
+   cp -R "${CLAUDE_SKILL_DIR}/references/shepard-demo" ../shepard-<id>
+   cd ../shepard-<id>
+   mv src/shepard_demo src/shepard_<id> && mv tests/test_demo.py tests/test_<id>.py
    ```
-2. Replace `src/shepard_<id>/__init__.py` and remove `[project.scripts]` from `pyproject.toml`:
-   ```python
-   from fastmcp import FastMCP
-
-   mcp = FastMCP("<id>")
-
-
-   @mcp.tool(annotations={"readOnlyHint": True})
-   def <tool>(...) -> ...:
-       ...
-   ```
-3. Register the server in `pyproject.toml`:
-   ```toml
-   [project.entry-points."shepard.servers"]
-   <id> = "shepard_<id>:mcp"
-   ```
-4. Add one test, `tests/test_<id>.py`: open `fastmcp.Client(mcp)` in memory, list the tools, call one.
-   Run `uv run python tests/test_<id>.py`.
-5. Connect it to the hub. From the hub directory:
+   In every file replace `shepard-demo`, `shepard_demo`, `DEMO_`, `demo://`, the entry point key and
+   `FastMCP("demo")` with the new id, and "demo" in docstrings. `grep -rni demo .` must find nothing.
+2. `git init`, set the git identity from the hub's `.ai/AGENTS.local.md` if it exists, then `uv sync`.
+3. `lib/client.py`: replace the stand-in with the real client. `lib/config.py`: its env vars, the
+   allowlist, `MAX_LIMIT`.
+4. `tools/`: replace the three tools with the requested ones. Keep the shape: check the allowlist,
+   call the client, return a dict.
+5. Remove what the server does not need: `prompts/`, `resources/` (and their names in the import line
+   of `server.py`), the lifespan in `runtime.py` if the client has nothing to close.
+6. Update the test. `uv run python tests/test_<id>.py` must print `ok`.
+7. Connect it to the hub. From the hub directory:
    ```bash
    uv pip install -e ../shepard-<id>
    uv run python -c 'from importlib.metadata import entry_points; print(entry_points(group="shepard.servers"))'
    ```
    The second command must list the new server. `uv sync` in the hub uninstalls it again.
+8. List the env vars for the user.
 
 ## Rules
 
-- Tools return plain values or dicts. Sync functions are fine; use `async def` when the client library is async.
-- `readOnlyHint` only on tools that change nothing.
-- Secrets come from env vars. List them for the user at the end.
+The shape the hub works best with. Each point was checked against FastMCP 4.2.9 mounted in the hub.
+
+- `server.py` exposes one `mcp`. The entry point loads it.
+- Importing the package does nothing else: no env reads, no network. One failed import stops the hub.
+- Config and client open on the first call (`runtime.py`, `@cache`); missing config raises `ToolError`.
+  The lifespan only closes and never raises: one failing lifespan stops the whole hub.
+- Tool names have no prefix: the hub adds `<id>_`.
+- Typed parameters, `Field(description=...)` where the name is not enough, a docstring. FastMCP does
+  not parse `Args:` sections into parameter descriptions.
+- Tools return a `dict`: the agent gets structured content and an output schema.
+- Every tool checks the allowlist. Every list or search takes a `limit` capped by `MAX_LIMIT`.
+- Read-only by default (`READ_ONLY`). Write tools only when the user asks, and without that annotation.
+- Expected errors raise `ToolError`. The text of any other exception also reaches the agent, so never
+  put secrets in exception messages.
+- A sync client is fine: FastMCP runs sync tools in a threadpool. Use `async def` when the client is async.
 - Nothing goes into the hub for one server.
