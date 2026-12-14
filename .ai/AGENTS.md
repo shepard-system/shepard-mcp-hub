@@ -31,8 +31,8 @@ uv run shepard-mcp-hub           # run (stdio; HTTP: see Dockerfile)
 uv run python tests/test_hub.py  # test, must print "ok"
 ```
 
-`uv sync` uninstalls packages that are not in `pyproject.toml`, including servers installed with
-`uv pip install`. `uv run` keeps them.
+Servers are optional extras of the hub: `uv sync --extra mailbox` installs one. A plain `uv sync`
+removes them again.
 
 ## Server Contract
 

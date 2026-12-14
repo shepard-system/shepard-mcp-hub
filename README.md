@@ -26,7 +26,9 @@ With no servers installed, the hub starts and lists no tools.
 
 Over HTTP, set `FASTMCP_TRANSPORT=http` (plus `FASTMCP_HOST`, `FASTMCP_PORT`) and a bearer token in
 `SHEPARD_HUB_TOKEN`; the hub refuses to serve HTTP without it. The `Dockerfile` builds this setup with
-the [mailbox](https://github.com/shepard-system/shepard-mcp-hub-mailbox) server.
+the [mailbox](https://github.com/shepard-system/shepard-mcp-hub-mailbox) server. To install both,
+give your agent the mailbox's
+[INSTALL.md](https://github.com/shepard-system/shepard-mcp-hub-mailbox/blob/main/INSTALL.md).
 
 ## Write a server
 
@@ -50,9 +52,14 @@ Register it in the server's `pyproject.toml`:
 demo = "shepard_mcp_hub_demo:mcp"
 ```
 
-Install it into the hub's environment (`uv pip install -e /path/to/shepard-mcp-hub-demo`)
-and restart the hub. The entry point name becomes the namespace: `echo` shows up
-as `demo_echo`.
+Add it to the hub as an optional extra, install it and restart the hub:
+
+```bash
+uv add --optional demo --editable ../shepard-mcp-hub-demo
+uv sync --extra demo
+```
+
+The entry point name becomes the namespace: `echo` shows up as `demo_echo`.
 
 ## Test
 

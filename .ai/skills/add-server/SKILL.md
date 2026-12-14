@@ -56,10 +56,11 @@ Show each file to the user before moving on.
 6. Update the test. `uv run python tests/test_<id>.py` must print `ok`.
 7. Connect it to the hub. From the hub directory:
    ```bash
-   uv pip install -e ../shepard-mcp-hub-<id>
+   uv add --optional <id> --editable ../shepard-mcp-hub-<id>
+   uv sync --extra <id>
    uv run python -c 'from importlib.metadata import entry_points; print(entry_points(group="shepard.servers"))'
    ```
-   The second command must list the new server. `uv sync` in the hub uninstalls it again.
+   The last command must list the new server. A plain `uv sync` in the hub removes it again.
 8. List the env vars for the user.
 
 ## Rules
@@ -79,4 +80,4 @@ The shape the hub works best with. Each point was checked against FastMCP 4.2.9 
 - Expected errors raise `ToolError`. The text of any other exception also reaches the agent, so never
   put secrets in exception messages.
 - A sync client is fine: FastMCP runs sync tools in a threadpool. Use `async def` when the client is async.
-- Nothing goes into the hub for one server.
+- No server code goes into the hub: only its extra in `pyproject.toml` and `uv.lock`.
