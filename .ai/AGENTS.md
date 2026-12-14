@@ -56,6 +56,12 @@ Read the skill before the task. Claude Code also discovers them through `.claude
 |-------|----------|
 | [`add-server`](skills/add-server/SKILL.md) | Creating a new server package for the hub |
 
+## Release
+
+1. Set the version in `pyproject.toml` and add its section to `CHANGELOG.md`.
+2. Commit, then tag `vX.Y.Z` and push the tag. The `Release` workflow checks that the tag matches
+   `pyproject.toml` and makes the GitHub release from the `CHANGELOG.md` section.
+
 ## Git
 
 - Conventional Commits: `feat:`, `fix:`, `docs:`, `chore:`.
